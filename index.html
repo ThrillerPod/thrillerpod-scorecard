@@ -517,17 +517,69 @@
       c.fillRect(0, 0, W, H);
 
       if (state.logoImg) {
-        const padX = 48;
-        const padY = 18;
+        const padX = 28;
+        const padY = 10;
         const maxW = W - padX * 2;
         const maxH = H - padY * 2;
         const iw = state.logoImg.naturalWidth || state.logoImg.width || maxW;
         const ih = state.logoImg.naturalHeight || state.logoImg.height || maxH;
-        const scale = Math.min(maxW / iw, maxH / ih);
-        const dw = iw * scale;
-        const dh = ih * scale;
-        c.globalCompositeOperation = 'multiply';
-        c.drawImage(state.logoImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+        // Draw to an offscreen canvas so we can strip any pure or near-white background
+        // and crop extra empty margin around the logo artwork
+        try {
+          const off = document.createElement('canvas');
+          off.width = Math.max(1, Math.round(iw));
+          off.height = Math.max(1, Math.round(ih));
+          const octx = off.getContext('2d');
+          octx.drawImage(state.logoImg, 0, 0, off.width, off.height);
+
+          const imgData = octx.getImageData(0, 0, off.width, off.height);
+          const data = imgData.data;
+          let minX = off.width;
+          let minY = off.height;
+          let maxX = -1;
+          let maxY = -1;
+
+          for (let y = 0; y < off.height; y++) {
+            for (let x = 0; x < off.width; x++) {
+              const i = (y * off.width + x) * 4;
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              // Make pure white and near-white pixels fully transparent
+              if (r > 240 && g > 240 && b > 240) {
+                data[i + 3] = 0;
+              } else if (data[i + 3] > 20) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          octx.putImageData(imgData, 0, 0);
+
+          const hasBounds = maxX >= minX && maxY >= minY;
+          const sx = hasBounds ? minX : 0;
+          const sy = hasBounds ? minY : 0;
+          const sw = hasBounds ? maxX - minX + 1 : off.width;
+          const sh = hasBounds ? maxY - minY + 1 : off.height;
+
+          const scale = Math.min(maxW / sw, maxH / sh);
+          const dw = Math.max(1, Math.round(sw * scale));
+          const dh = Math.max(1, Math.round(sh * scale));
+
+          const dy = Math.max(padY, H - dh - 4);
+          c.drawImage(off, sx, sy, sw, sh, (W - dw) / 2, dy, dw, dh);
+        } catch (err) {
+          // Fallback to multiply blend mode if canvas pixel access is blocked
+          const scale = Math.min(maxW / iw, maxH / ih);
+          const dw = Math.max(1, Math.round(iw * scale));
+          const dh = Math.max(1, Math.round(ih * scale));
+          const dy = Math.max(padY, H - dh - 4);
+          c.globalCompositeOperation = 'multiply';
+          c.drawImage(state.logoImg, (W - dw) / 2, dy, dw, dh);
+        }
       } else {
         c.textAlign = 'center';
         c.textBaseline = 'middle';
@@ -560,11 +612,11 @@
       ctx.fillRect(0, 0, W, H);
 
       // 1. TOP LOGO HEADER
-      const logoH = 216;
+      const logoH = 232;
       drawTopLogo(ctx, W, logoH);
 
       // 2. HERO BOOK + PROMINENT TOTAL SCORE SECTION
-      const heroY = logoH + 28;
+      const heroY = logoH + 12;
       const heroH = 258;
 
       ctx.save();
