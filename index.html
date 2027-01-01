@@ -526,6 +526,7 @@
         const scale = Math.min(maxW / iw, maxH / ih);
         const dw = iw * scale;
         const dh = ih * scale;
+        c.globalCompositeOperation = 'multiply';
         c.drawImage(state.logoImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
       } else {
         c.textAlign = 'center';
