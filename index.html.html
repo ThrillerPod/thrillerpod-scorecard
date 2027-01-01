@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No Limits — ThrillerPod Scorecard Generator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Black Ops One (stencil), Oswald, Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Montserrat:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimson: '#D61F26',
+            'crimson-dark': '#B0141A',
+            navybrand: '#0B1554',
+            goldstar: '#F5B400',
+            charcoal: '#141414',
+            panel: '#1F1F1F',
+            surface: '#2B2B2B',
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            stencil: ['"Black Ops One"', 'Impact', 'sans-serif'],
+            sans: ['Montserrat', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #111111;
+      color: #f3f4f6;
+      font-family: 'Montserrat', system-ui, sans-serif;
+    }
+
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #3a3a3a;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #D61F26;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+    input[type='range']::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #D61F26;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Minimal Top App Bar -->
+  <header class="bg-black border-b border-neutral-800 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-crimson flex items-center justify-center shadow">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-display text-lg sm:text-xl tracking-wide uppercase text-white leading-tight">
+          No Limits <span class="text-crimson">—</span> Scorecard Generator
+        </h1>
+        <p class="text-[11px] text-neutral-400">ThrillerPod.com • 1080×1350 (4:5) for Instagram &amp; X</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-sample" type="button" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-neutral-600 text-xs font-semibold text-neutral-200 transition">
+        Sample Scores
+      </button>
+      <button id="btn-reset" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs font-semibold text-neutral-300 transition">
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Left Column: Clean Form Controls -->
+    <section class="lg:col-span-5 space-y-4">
+      <!-- 1. Book Info & Media -->
+      <div class="bg-panel rounded-xl border border-neutral-800 p-4 sm:p-5 space-y-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display uppercase tracking-wider text-sm text-white">1. Book &amp; Media</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="input-title" class="block text-[11px] font-semibold text-neutral-400 mb-1">Book Title <span class="text-crimson">*</span></label>
+            <input id="input-title" type="text" value="The Terminal List" required placeholder="Enter book title" class="w-full px-3 py-2 rounded-lg bg-charcoal border border-neutral-700 text-sm text-white focus:outline-none focus:border-crimson" />
+          </div>
+          <div>
+            <label for="input-author" class="block text-[11px] font-semibold text-neutral-400 mb-1">Author Name <span class="text-crimson">*</span></label>
+            <input id="input-author" type="text" value="Jack Carr" required placeholder="Enter author name" class="w-full px-3 py-2 rounded-lg bg-charcoal border border-neutral-700 text-sm text-white focus:outline-none focus:border-crimson" />
+          </div>
+          <div>
+            <label for="input-reviewer" class="block text-[11px] font-semibold text-neutral-400 mb-1">Reviewer Name <span class="text-crimson">*</span></label>
+            <input id="input-reviewer" type="text" value="" required placeholder="e.g. Chris or Mike" class="w-full px-3 py-2 rounded-lg bg-charcoal border border-neutral-700 text-sm text-white focus:outline-none focus:border-crimson" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="input-handle" class="block text-[11px] font-semibold text-neutral-400 mb-1">Reviewer Handle / Site (Optional)</label>
+            <input id="input-handle" type="text" value="" placeholder="e.g. @chrisreads or chrisreads.com" class="w-full px-3 py-2 rounded-lg bg-charcoal border border-neutral-700 text-sm text-white focus:outline-none focus:border-crimson" />
+          </div>
+        </div>
+
+        <!-- Book Cover Upload -->
+        <div class="bg-charcoal rounded-lg p-3 border border-neutral-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white">Book Cover Photo</p>
+            <p id="cover-status" class="text-[11px] text-neutral-400 truncate">Optional — displays beside the title &amp; final score</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="cover-upload" class="cursor-pointer py-1.5 px-3 rounded-lg bg-surface hover:bg-neutral-600 text-xs font-semibold text-white transition">
+              Upload
+            </label>
+            <input id="cover-upload" type="file" accept="image/*" class="hidden" />
+            <button id="cover-clear" type="button" class="hidden py-1.5 px-2.5 rounded-lg bg-red-950 hover:bg-red-900 border border-red-800 text-xs font-semibold text-red-200 transition">
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Score Categories (Half-points allowed) -->
+      <div class="bg-panel rounded-xl border border-neutral-800 p-4 sm:p-5 space-y-3 shadow-lg">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display uppercase tracking-wider text-sm text-white">2. Category Scores</h2>
+          <span class="text-[11px] font-semibold text-neutral-400">Half points allowed (0.5)</span>
+        </div>
+
+        <div id="categories-container" class="space-y-2.5"></div>
+
+        <!-- Live Total Row inside Form -->
+        <div class="pt-3 mt-2 border-t border-neutral-800 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-bold">Total Score</p>
+            <p id="form-total-readout" class="font-display text-2xl text-white">42.5 <span class="text-sm text-neutral-400">/ 50</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-bold">5-Star Rating</p>
+            <p id="form-star-readout" class="font-display text-2xl text-goldstar">4.3 <span class="text-sm text-neutral-400">/ 5 ★</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live 1080×1350 Scorecard Preview & Download -->
+    <section class="lg:col-span-7 flex flex-col items-center space-y-4 lg:sticky lg:top-20">
+      <div class="w-full max-w-[540px] rounded-xl overflow-hidden shadow-2xl border border-neutral-800 bg-white">
+        <canvas id="scorecard-canvas" width="1080" height="1350" class="w-full h-auto block"></canvas>
+      </div>
+
+      <div class="w-full max-w-[540px] flex flex-col sm:flex-row gap-3">
+        <button id="btn-download" type="button" class="flex-1 py-3 px-5 rounded-xl bg-crimson hover:bg-crimson-dark text-white font-display uppercase tracking-wider text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download Scorecard Image
+        </button>
+        <button id="btn-copy-post" type="button" class="py-3 px-5 rounded-xl bg-surface hover:bg-neutral-600 border border-neutral-700 text-white font-display uppercase tracking-wider text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span>Copy Social Post</span>
+        </button>
+      </div>
+
+      <!-- Fallback copy box (only shown if browser blocks automatic clipboard access) -->
+      <div id="copy-fallback-wrap" class="hidden w-full max-w-[540px] bg-panel border border-neutral-700 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold text-neutral-300">Automatic copy blocked here — copy your post below:</p>
+          <button id="copy-fallback-close" type="button" class="text-[11px] font-bold text-neutral-400 hover:text-white">Hide</button>
+        </div>
+        <textarea id="copy-fallback-text" readonly rows="5" class="w-full p-2.5 rounded-lg bg-charcoal border border-neutral-700 text-xs text-white focus:outline-none focus:border-crimson"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-black text-white border border-crimson px-4 py-2 rounded-lg shadow-2xl text-xs font-semibold opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    Downloaded PNG!
+  </div>
+
+  <script>
+    // ------------------------------------------------------------------
+    // Canvas, State & Core Configuration
+    // ------------------------------------------------------------------
+    const canvas = document.getElementById('scorecard-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const state = {
+      title: document.getElementById('input-title').value,
+      author: document.getElementById('input-author').value,
+      reviewer: document.getElementById('input-reviewer').value,
+      handle: document.getElementById('input-handle').value,
+      coverImg: null,
+      logoImg: null,
+      categories: [
+        { name: 'Action / Suspense', max: 10, value: 8.5 },
+        { name: 'Plot', max: 10, value: 8.5 },
+        { name: 'Buy-In', max: 5, value: 4.5 },
+        { name: 'Good Guys', max: 5, value: 4.5 },
+        { name: 'Bad Guys', max: 5, value: 4 },
+        { name: 'Setting', max: 5, value: 4 },
+        { name: 'Cover', max: 5, value: 4 },
+        { name: 'Free Space', max: 5, value: 4.5 },
+      ],
+    };
+
+    // ------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------
+    function fmt(num) {
+      const rounded = Math.round(num * 10) / 10;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+    }
+
+    function getTotals() {
+      const total = state.categories.reduce((sum, cat) => sum + Number(cat.value || 0), 0);
+      const maxTotal = state.categories.reduce((sum, cat) => sum + cat.max, 0);
+      const stars = maxTotal > 0 ? (total / maxTotal) * 5 : 0;
+      return { total, maxTotal, stars };
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function drawRoundRect(c, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + radius, y);
+      c.arcTo(x + w, y, x + w, y + h, radius);
+      c.arcTo(x + w, y + h, x, y + h, radius);
+      c.arcTo(x, y + h, x, y, radius);
+      c.arcTo(x, y, x + w, y, radius);
+      c.closePath();
+    }
+
+    function drawStarPath(c, cx, cy, outerR, innerR) {
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const angle = (Math.PI / 5) * i - Math.PI / 2;
+        const r = i % 2 === 0 ? outerR : innerR;
+        const px = cx + Math.cos(angle) * r;
+        const py = cy + Math.sin(angle) * r;
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.closePath();
+    }
+
+    function drawFiveStarMeter(c, startX, centerY, size, gap, rating, fillColor, emptyColor) {
+      const outerR = size / 2;
+      const innerR = outerR * 0.46;
+
+      for (let i = 0; i < 5; i++) {
+        const cx = startX + i * (size + gap) + outerR;
+        const fillFraction = Math.max(0, Math.min(1, rating - i));
+
+        // Base empty star
+        drawStarPath(c, cx, centerY, outerR, innerR);
+        c.fillStyle = emptyColor;
+        c.fill();
+
+        // Clipped filled fraction
+        if (fillFraction > 0) {
+          c.save();
+          c.beginPath();
+          c.rect(cx - outerR, centerY - outerR, size * fillFraction, size);
+          c.clip();
+          drawStarPath(c, cx, centerY, outerR, innerR);
+          c.fillStyle = fillColor;
+          c.fill();
+          c.restore();
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Dynamic Category Controls (Sliders + Half-Point Number Inputs)
+    // ------------------------------------------------------------------
+    function renderCategoryControls() {
+      const container = document.getElementById('categories-container');
+      container.innerHTML = '';
+
+      state.categories.forEach((cat, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-charcoal rounded-lg px-3 py-2.5 border border-neutral-800';
+
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-2 mb-1.5';
+
+        const label = document.createElement('label');
+        label.className = 'text-xs font-bold text-neutral-200';
+        label.textContent = cat.name;
+
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'flex items-center gap-1.5';
+
+        const numInput = document.createElement('input');
+        numInput.type = 'number';
+        numInput.min = '0';
+        numInput.max = String(cat.max);
+        numInput.step = '0.5';
+        numInput.value = fmt(cat.value);
+        numInput.className = 'w-16 px-2 py-0.5 rounded bg-panel border border-neutral-700 text-right text-xs font-bold text-white focus:outline-none focus:border-crimson';
+
+        const maxSpan = document.createElement('span');
+        maxSpan.className = 'text-[11px] font-semibold text-neutral-500 w-7';
+        maxSpan.textContent = `/ ${cat.max}`;
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = '0';
+        slider.max = String(cat.max);
+        slider.step = '0.5';
+        slider.value = String(cat.value);
+        slider.className = 'w-full';
+
+        slider.addEventListener('input', () => {
+          const val = Math.max(0, Math.min(cat.max, parseFloat(slider.value) || 0));
+          state.categories[idx].value = val;
+          numInput.value = fmt(val);
+          drawScorecard();
+        });
+
+        numInput.addEventListener('input', () => {
+          let val = parseFloat(numInput.value);
+          if (Number.isNaN(val)) val = 0;
+          val = Math.max(0, Math.min(cat.max, Math.round(val * 2) / 2));
+          state.categories[idx].value = val;
+          slider.value = String(val);
+          drawScorecard();
+        });
+
+        numInput.addEventListener('blur', () => {
+          numInput.value = fmt(state.categories[idx].value);
+        });
+
+        inputWrap.appendChild(numInput);
+        inputWrap.appendChild(maxSpan);
+        top.appendChild(label);
+        top.appendChild(inputWrap);
+        row.appendChild(top);
+        row.appendChild(slider);
+        container.appendChild(row);
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Vector Social Platform Icons (Spotify, Apple Podcasts, YouTube, X, Instagram)
+    // ------------------------------------------------------------------
+    function drawApplePodcastsIcon(c, cx, cy, size, color) {
+      const s = size * 0.94;
+      c.save();
+      // Rounded square brand backdrop
+      drawRoundRect(c, cx - s / 2, cy - s / 2, s, s, s * 0.24);
+      c.fillStyle = color;
+      c.fill();
+
+      // Concentric broadcast arcs
+      c.strokeStyle = '#FFFFFF';
+      c.lineCap = 'round';
+      c.lineWidth = size * 0.068;
+      c.beginPath();
+      c.arc(cx, cy - s * 0.05, s * 0.31, Math.PI * 0.78, Math.PI * 2.22);
+      c.stroke();
+
+      c.lineWidth = size * 0.062;
+      c.beginPath();
+      c.arc(cx, cy - s * 0.05, s * 0.2, Math.PI * 0.8, Math.PI * 2.2);
+      c.stroke();
+
+      // Center mic/head dot
+      c.fillStyle = '#FFFFFF';
+      c.beginPath();
+      c.arc(cx, cy - s * 0.05, s * 0.088, 0, Math.PI * 2);
+      c.fill();
+
+      // Vertical mic stem
+      drawRoundRect(c, cx - s * 0.058, cy + s * 0.085, s * 0.116, s * 0.24, s * 0.058);
+      c.fill();
+      c.restore();
+    }
+
+    function drawYouTubeIcon(c, cx, cy, size, color) {
+      const w = size * 1.32;
+      const h = size * 0.92;
+      drawRoundRect(c, cx - w / 2, cy - h / 2, w, h, h * 0.24);
+      c.fillStyle = color;
+      c.fill();
+
+      c.beginPath();
+      c.moveTo(cx - size * 0.16, cy - size * 0.22);
+      c.lineTo(cx + size * 0.26, cy);
+      c.lineTo(cx - size * 0.16, cy + size * 0.22);
+      c.closePath();
+      c.fillStyle = '#FFFFFF';
+      c.fill();
+    }
+
+    function drawXIcon(c, cx, cy, size, color) {
+      const s = size * 0.44;
+      c.save();
+      // Thick-left / thin-right authentic X logo geometry
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(cx - s, cy - s);
+      c.lineTo(cx - s * 0.48, cy - s);
+      c.lineTo(cx + s, cy + s);
+      c.lineTo(cx + s * 0.48, cy + s);
+      c.closePath();
+      c.fill();
+
+      // Thin diagonal slash
+      c.strokeStyle = color;
+      c.lineWidth = size * 0.11;
+      c.lineCap = 'butt';
+      c.beginPath();
+      c.moveTo(cx + s * 0.86, cy - s * 0.96);
+      c.lineTo(cx - s * 0.86, cy + s * 0.96);
+      c.stroke();
+
+      // Clean dark inner cutout along the thick bar edge for crisp X separation
+      c.strokeStyle = '#111111';
+      c.lineWidth = size * 0.06;
+      c.beginPath();
+      c.moveTo(cx - s * 0.72, cy - s * 0.9);
+      c.lineTo(cx + s * 0.72, cy + s * 0.9);
+      c.stroke();
+      c.restore();
+    }
+
+    function drawInstagramIcon(c, cx, cy, size, color) {
+      const s = size * 0.9;
+      c.save();
+      c.strokeStyle = color;
+      c.lineWidth = size * 0.11;
+      drawRoundRect(c, cx - s / 2, cy - s / 2, s, s, s * 0.26);
+      c.stroke();
+      c.beginPath();
+      c.arc(cx, cy, s * 0.22, 0, Math.PI * 2);
+      c.stroke();
+      c.beginPath();
+      c.arc(cx + s * 0.25, cy - s * 0.25, s * 0.06, 0, Math.PI * 2);
+      c.fillStyle = color;
+      c.fill();
+      c.restore();
+    }
+
+    function drawSpotifyIcon(c, cx, cy, size, color) {
+      const r = size * 0.48;
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, r, 0, Math.PI * 2);
+      c.fillStyle = color;
+      c.fill();
+
+      c.strokeStyle = '#FFFFFF';
+      c.lineCap = 'round';
+
+      // Three signature sound waves
+      c.lineWidth = size * 0.095;
+      c.beginPath();
+      c.arc(cx, cy + r * 0.52, r * 0.86, Math.PI * 1.24, Math.PI * 1.76);
+      c.stroke();
+
+      c.lineWidth = size * 0.085;
+      c.beginPath();
+      c.arc(cx, cy + r * 0.62, r * 0.68, Math.PI * 1.24, Math.PI * 1.76);
+      c.stroke();
+
+      c.lineWidth = size * 0.075;
+      c.beginPath();
+      c.arc(cx, cy + r * 0.72, r * 0.5, Math.PI * 1.24, Math.PI * 1.76);
+      c.stroke();
+      c.restore();
+    }
+
+    // ------------------------------------------------------------------
+    // Top Logo Header (Draws exact uploaded logo, or built-in stencil)
+    // ------------------------------------------------------------------
+    function drawTopLogo(c, W, H) {
+      c.save();
+      // White/light clean backdrop so the exact No Limits SVG/PNG pops cleanly
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(0, 0, W, H);
+
+      if (state.logoImg) {
+        const padX = 48;
+        const padY = 18;
+        const maxW = W - padX * 2;
+        const maxH = H - padY * 2;
+        const iw = state.logoImg.naturalWidth || state.logoImg.width || maxW;
+        const ih = state.logoImg.naturalHeight || state.logoImg.height || maxH;
+        const scale = Math.min(maxW / iw, maxH / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        c.drawImage(state.logoImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      } else {
+        // Built-in bold crimson/navy stencil logo matching ThrillerPod sticker colors
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.font = '900 118px "Black Ops One", Impact, sans-serif';
+        c.fillStyle = '#D61F26';
+        c.fillText('NO LIMITS', W / 2, H * 0.42, W - 96);
+
+        c.font = '700 34px "Black Ops One", Oswald, sans-serif';
+        c.fillStyle = '#0B1554';
+        c.fillText('THE THRILLER PODCAST', W / 2, H * 0.78, W - 96);
+      }
+
+      // Crisp bottom divider stripe
+      c.fillStyle = '#111111';
+      c.fillRect(0, H - 5, W, 5);
+      c.restore();
+    }
+
+    // ------------------------------------------------------------------
+    // Main 1080 × 1350 Scorecard Renderer
+    // ------------------------------------------------------------------
+    function drawScorecard() {
+      const W = 1080;
+      const H = 1350;
+      const padX = 52;
+      const contentW = W - padX * 2;
+      const { total, maxTotal, stars } = getTotals();
+
+      // Update live form summary readouts
+      document.getElementById('form-total-readout').innerHTML = `${fmt(total)} <span class="text-sm text-neutral-400">/ ${maxTotal}</span>`;
+      document.getElementById('form-star-readout').innerHTML = `${stars.toFixed(1)} <span class="text-sm text-neutral-400">/ 5 ★</span>`;
+
+      // Canvas base background
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. TOP LOGO HEADER
+      const logoH = 216;
+      drawTopLogo(ctx, W, logoH);
+
+      // 2. HERO BOOK + PROMINENT TOTAL SCORE SECTION
+      const heroY = logoH + 28;
+      const heroH = 258;
+
+      drawRoundRect(ctx, padX, heroY, contentW, heroH, 18);
+      ctx.fillStyle = '#181818';
+      ctx.fill();
+
+      // Thin crimson accent bar along top edge of hero card
+      ctx.save();
+      drawRoundRect(ctx, padX, heroY, contentW, heroH, 18);
+      ctx.clip();
+      ctx.fillStyle = '#D61F26';
+      ctx.fillRect(padX, heroY, contentW, 8);
+      ctx.restore();
+
+      const innerLeft = padX + 28;
+      let textStartX = innerLeft;
+
+      // Optional Book Cover on the left of the hero card
+      if (state.coverImg) {
+        const ch = heroH - 42;
+        const cw = Math.round(ch * 0.67);
+        const cx = innerLeft;
+        const cy = heroY + 24;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 6;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(cx, cy, cw, ch);
+        ctx.restore();
+
+        const ir = state.coverImg.width / state.coverImg.height;
+        const br = cw / ch;
+        let sx = 0, sy = 0, sw = state.coverImg.width, sh = state.coverImg.height;
+        if (ir > br) {
+          sw = sh * br;
+          sx = (state.coverImg.width - sw) / 2;
+        } else {
+          sh = sw / br;
+          sy = (state.coverImg.height - sh) / 2;
+        }
+        ctx.drawImage(state.coverImg, sx, sy, sw, sh, cx, cy, cw, ch);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx, cy, cw, ch);
+
+        textStartX = cx + cw + 28;
+      }
+
+      // Vertical divider between book info & final score
+      const scoreBoxW = 300;
+      const scoreBoxX = padX + contentW - scoreBoxW - 24;
+      const infoMaxW = scoreBoxX - textStartX - 24;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(scoreBoxX - 10, heroY + 34);
+      ctx.lineTo(scoreBoxX - 10, heroY + heroH - 30);
+      ctx.stroke();
+
+      // Book Title & Author
+      const displayTitle = (state.title || 'UNTITLED BOOK').toUpperCase();
+      const displayAuthor = state.author ? `by ${state.author}` : '';
+      const trimmedReviewer = state.reviewer.trim();
+      const trimmedHandle = state.handle.trim();
+
+      // Helper to wrap book title into at most 2 clean lines
+      function wrapTitleLines(text, maxWidth, font) {
+        ctx.font = font;
+        if (ctx.measureText(text).width <= maxWidth) return [text];
+
+        const words = text.split(/\s+/).filter(Boolean);
+        if (words.length <= 1) return [text];
+
+        const lines = [];
+        let current = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = `${current} ${words[i]}`;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            lines.push(current);
+            current = words[i];
+          }
+        }
+        lines.push(current);
+
+        // Collapse anything beyond 2 lines onto line 2 (scaled safely by maxWidth)
+        if (lines.length > 2) {
+          return [lines[0], lines.slice(1).join(' ')];
+        }
+        return lines;
+      }
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      const heroMidY = heroY + heroH / 2 + 2;
+
+      // Determine whether title fits on 1 line at large font or wraps to 2 lines
+      const oneLineFont = trimmedReviewer ? '700 48px Oswald, sans-serif' : '700 50px Oswald, sans-serif';
+      const twoLineFont = trimmedReviewer ? '700 40px Oswald, sans-serif' : '700 44px Oswald, sans-serif';
+      let titleLines = wrapTitleLines(displayTitle, infoMaxW, oneLineFont);
+      let activeTitleFont = oneLineFont;
+      if (titleLines.length > 1) {
+        activeTitleFont = twoLineFont;
+        titleLines = wrapTitleLines(displayTitle, infoMaxW, twoLineFont);
+      }
+      const isTwoLine = titleLines.length > 1;
+
+      if (trimmedReviewer) {
+        // High-contrast reviewer eyebrow: muted gray label + bold white name + gold handle
+        const revY = isTwoLine ? heroMidY - 76 : heroMidY - 60;
+        const revFontSize = 21;
+        const prefix = 'REVIEW BY ';
+        const revName = trimmedReviewer.toUpperCase();
+        const handlePart = trimmedHandle ? `  •  ${trimmedHandle.toUpperCase()}` : '';
+
+        ctx.font = `700 ${revFontSize}px Montserrat, sans-serif`;
+        const totalRevW =
+          ctx.measureText(prefix).width +
+          ctx.measureText(revName).width +
+          ctx.measureText(handlePart).width;
+        const revScale = totalRevW > infoMaxW ? infoMaxW / totalRevW : 1;
+
+        ctx.save();
+        ctx.translate(textStartX, revY);
+        ctx.scale(revScale, revScale);
+
+        let rx = 0;
+        ctx.fillStyle = '#A3A3A3';
+        ctx.fillText(prefix, rx, 0);
+        rx += ctx.measureText(prefix).width;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(revName, rx, 0);
+        rx += ctx.measureText(revName).width;
+
+        if (handlePart) {
+          ctx.fillStyle = '#F5B400';
+          ctx.fillText(handlePart, rx, 0);
+        }
+        ctx.restore();
+
+        // Book title (1 or 2 lines)
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = activeTitleFont;
+        if (isTwoLine) {
+          ctx.fillText(titleLines[0], textStartX, heroMidY - 26, infoMaxW);
+          ctx.fillText(titleLines[1], textStartX, heroMidY + 18, infoMaxW);
+          if (displayAuthor) {
+            ctx.fillStyle = '#CFCFCF';
+            ctx.font = '600 25px Montserrat, sans-serif';
+            ctx.fillText(displayAuthor, textStartX, heroMidY + 64, infoMaxW);
+          }
+        } else {
+          ctx.fillText(titleLines[0], textStartX, heroMidY - 2, infoMaxW);
+          if (displayAuthor) {
+            ctx.fillStyle = '#CFCFCF';
+            ctx.font = '600 26px Montserrat, sans-serif';
+            ctx.fillText(displayAuthor, textStartX, heroMidY + 48, infoMaxW);
+          }
+        }
+      } else {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = activeTitleFont;
+        if (isTwoLine) {
+          const baseY = displayAuthor ? heroMidY - 40 : heroMidY - 24;
+          ctx.fillText(titleLines[0], textStartX, baseY, infoMaxW);
+          ctx.fillText(titleLines[1], textStartX, baseY + 48, infoMaxW);
+          if (displayAuthor) {
+            ctx.fillStyle = '#CFCFCF';
+            ctx.font = '600 26px Montserrat, sans-serif';
+            ctx.fillText(displayAuthor, textStartX, heroMidY + 58, infoMaxW);
+          }
+        } else {
+          ctx.fillText(titleLines[0], textStartX, displayAuthor ? heroMidY - 20 : heroMidY, infoMaxW);
+          if (displayAuthor) {
+            ctx.fillStyle = '#CFCFCF';
+            ctx.font = '600 28px Montserrat, sans-serif';
+            ctx.fillText(displayAuthor, textStartX, heroMidY + 34, infoMaxW);
+          }
+        }
+      }
+
+      // Prominent Final Score & 5-Star Rating (Right Side of Hero Card)
+      const scCenter = scoreBoxX + scoreBoxW / 2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#A3A3A3';
+      ctx.font = '700 17px Montserrat, sans-serif';
+      ctx.fillText('FINAL SCORE', scCenter, heroY + 46);
+
+      const bigScore = fmt(total);
+      ctx.font = '700 84px Oswald, sans-serif';
+      const bw = ctx.measureText(bigScore).width;
+      ctx.font = '600 34px Oswald, sans-serif';
+      const mw = ctx.measureText(`/${maxTotal}`).width;
+      const sxTxt = scCenter - (bw + mw) / 2;
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 84px Oswald, sans-serif';
+      ctx.fillText(bigScore, sxTxt, heroY + 110);
+      ctx.fillStyle = '#9E9E9E';
+      ctx.font = '600 34px Oswald, sans-serif';
+      ctx.fillText(`/${maxTotal}`, sxTxt + bw + 4, heroY + 124);
+
+      // Fractional 5-Star Visual Meter
+      const starSize = 44;
+      const starGap = 8;
+      const meterW = starSize * 5 + starGap * 4;
+      drawFiveStarMeter(ctx, scCenter - meterW / 2, heroY + 178, starSize, starGap, stars, '#F5B400', '#383838');
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#F5B400';
+      ctx.font = '700 22px Montserrat, sans-serif';
+      ctx.fillText(`${stars.toFixed(1)} OUT OF 5 STARS`, scCenter, heroY + 224);
+
+      // 3. CATEGORY BREAKDOWN LIST
+      const tableY = heroY + heroH + 34;
+      const rowH = 74;
+      const barMaxW = 340;
+
+      // Subtle Header Line
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#666666';
+      ctx.font = '700 18px Montserrat, sans-serif';
+      ctx.fillText('CATEGORY BREAKDOWN', padX + 20, tableY);
+
+      ctx.textAlign = 'right';
+      ctx.fillText('SCORE', padX + contentW - 20, tableY);
+
+      let curY = tableY + 22;
+      state.categories.forEach((cat, idx) => {
+        const isAlt = idx % 2 === 1;
+        drawRoundRect(ctx, padX, curY, contentW, rowH - 6, 10);
+        ctx.fillStyle = isAlt ? '#F4F4F4' : '#FAFAFA';
+        ctx.fill();
+        ctx.strokeStyle = '#E5E5E5';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const midY = curY + (rowH - 6) / 2 + 1;
+
+        // Category Name
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#111111';
+        ctx.font = '700 27px Montserrat, sans-serif';
+        ctx.fillText(cat.name, padX + 24, midY);
+
+        // Progress Bar
+        const barX = padX + contentW - barMaxW - 155;
+        const barH = 14;
+        const barY = midY - barH / 2;
+        const pct = Math.max(0, Math.min(1, cat.value / cat.max));
+
+        drawRoundRect(ctx, barX, barY, barMaxW, barH, 7);
+        ctx.fillStyle = '#E0E0E0';
+        ctx.fill();
+
+        if (pct > 0) {
+          drawRoundRect(ctx, barX, barY, Math.max(barH, barMaxW * pct), barH, 7);
+          ctx.fillStyle = '#D61F26';
+          ctx.fill();
+        }
+
+        // Numeric score out of max
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#111111';
+        ctx.font = '700 30px Oswald, sans-serif';
+        const scoreStr = fmt(cat.value);
+        const maxStr = ` / ${cat.max}`;
+        const mWidth = ctx.measureText(maxStr).width;
+
+        ctx.fillStyle = '#737373';
+        ctx.font = '600 22px Oswald, sans-serif';
+        ctx.fillText(maxStr, padX + contentW - 24, midY + 2);
+
+        ctx.fillStyle = '#111111';
+        ctx.font = '700 30px Oswald, sans-serif';
+        ctx.fillText(scoreStr, padX + contentW - 24 - mWidth - 4, midY);
+
+        curY += rowH;
+      });
+
+      // Viral CTA Line centered in the gap above the footer
+      const footerTop = H - 140;
+      const ctaY = footerTop - 33;
+      const ctaPrefix = 'Create your own ScoreCard at ';
+      const ctaSite = 'ThrillerPod.com';
+      ctx.font = '600 22px Montserrat, sans-serif';
+      const prefixW = ctx.measureText(ctaPrefix).width;
+      ctx.font = '800 22px Montserrat, sans-serif';
+      const siteW = ctx.measureText(ctaSite).width;
+      const ctaStartX = (W - (prefixW + siteW)) / 2;
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 22px Montserrat, sans-serif';
+      ctx.fillStyle = '#404040';
+      ctx.fillText(ctaPrefix, ctaStartX, ctaY);
+
+      ctx.font = '800 22px Montserrat, sans-serif';
+      ctx.fillStyle = '#D61F26';
+      ctx.fillText(ctaSite, ctaStartX + prefixW, ctaY);
+
+      // 4. BOTTOM BRANDING FOOTER: ThrillerPod.com + Spotify, Apple Podcasts, YouTube, X, Instagram
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(0, footerTop, W, 140);
+
+      // Crimson top accent line on footer
+      ctx.fillStyle = '#D61F26';
+      ctx.fillRect(0, footerTop, W, 5);
+
+      // Website URL (prominent top line)
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 44px "Black Ops One", Oswald, sans-serif';
+      ctx.fillText('ThrillerPod.com', W / 2, footerTop + 50);
+
+      // Social Row: Icons + labels in recommended order
+      const iconY = footerTop + 104;
+      const items = [
+        { draw: drawSpotifyIcon, label: 'Spotify', color: '#1DB954' },
+        { draw: drawApplePodcastsIcon, label: 'Apple Podcasts', color: '#A855F7' },
+        { draw: drawYouTubeIcon, label: 'YouTube', color: '#FF0000' },
+        { draw: drawXIcon, label: 'X', color: '#FFFFFF' },
+        { draw: drawInstagramIcon, label: 'Instagram', color: '#E1306C' },
+      ];
+
+      ctx.font = '600 18px Montserrat, sans-serif';
+      const spacing = 34;
+      const itemWidths = items.map((it) => 30 + 8 + ctx.measureText(it.label).width);
+      const totalRowW = itemWidths.reduce((a, b) => a + b, 0) + spacing * (items.length - 1);
+      let cursorX = (W - totalRowW) / 2;
+
+      items.forEach((it, i) => {
+        it.draw(ctx, cursorX + 14, iconY, 22, it.color);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#D4D4D4';
+        ctx.fillText(it.label, cursorX + 34, iconY + 1);
+        cursorX += itemWidths[i] + spacing;
+      });
+
+      // 5. SUBTLE OUTER BORDER (Frames scorecard cleanly on light-mode feeds)
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, W - 4, H - 4);
+    }
+
+    // ------------------------------------------------------------------
+    // Event Listeners
+    // ------------------------------------------------------------------
+    document.getElementById('input-title').addEventListener('input', (e) => {
+      state.title = e.target.value;
+      e.target.classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
+      drawScorecard();
+    });
+    document.getElementById('input-author').addEventListener('input', (e) => {
+      state.author = e.target.value;
+      e.target.classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
+      drawScorecard();
+    });
+    document.getElementById('input-reviewer').addEventListener('input', (e) => {
+      state.reviewer = e.target.value;
+      e.target.classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
+      drawScorecard();
+    });
+    document.getElementById('input-handle').addEventListener('input', (e) => {
+      state.handle = e.target.value;
+      drawScorecard();
+    });
+
+    // Book Cover Upload & Clear
+    document.getElementById('cover-upload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.coverImg = img;
+          document.getElementById('cover-status').textContent = `Loaded: ${file.name}`;
+          document.getElementById('cover-clear').classList.remove('hidden');
+          drawScorecard();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('cover-clear').addEventListener('click', () => {
+      state.coverImg = null;
+      document.getElementById('cover-upload').value = '';
+      document.getElementById('cover-status').textContent = 'Optional — displays beside the title & final score';
+      document.getElementById('cover-clear').classList.add('hidden');
+      drawScorecard();
+    });
+
+    // Sample & Reset Buttons
+    document.getElementById('btn-sample').addEventListener('click', () => {
+      const samples = [
+        { title: 'The Gray Man', author: 'Mark Greaney' },
+        { title: 'American Assassin', author: 'Vince Flynn' },
+        { title: 'Killing Floor', author: 'Lee Child' },
+        { title: 'The Terminal List', author: 'Jack Carr' },
+      ];
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      state.title = pick.title;
+      state.author = pick.author;
+      document.getElementById('input-title').value = pick.title;
+      document.getElementById('input-author').value = pick.author;
+
+      state.categories.forEach((cat) => {
+        const min = cat.max === 10 ? 6 : 3;
+        cat.value = Math.round((min + Math.random() * (cat.max - min)) * 2) / 2;
+      });
+      renderCategoryControls();
+      drawScorecard();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.categories.forEach((cat) => (cat.value = 0));
+      renderCategoryControls();
+      drawScorecard();
+    });
+
+    // Export 1080 × 1350 PNG
+    document.getElementById('btn-download').addEventListener('click', () => {
+      const requiredFields = [
+        { id: 'input-title', value: state.title, label: 'Book Title' },
+        { id: 'input-author', value: state.author, label: 'Author Name' },
+        { id: 'input-reviewer', value: state.reviewer, label: 'Reviewer Name' },
+      ];
+
+      for (const field of requiredFields) {
+        if (!field.value.trim()) {
+          const el = document.getElementById(field.id);
+          el.classList.add('border-crimson', 'ring-2', 'ring-crimson/40');
+          el.focus();
+          showToast(`Please enter a ${field.label} first.`);
+          return;
+        }
+      }
+
+      drawScorecard();
+      const slug = (state.title || 'thrillerpod-scorecard')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      const link = document.createElement('a');
+      link.download = `${slug}-scorecard-1080x1350.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Scorecard image saved — ready to post!');
+    });
+
+    // Copy Ready-to-Paste Social Post
+    let copyBtnTimer = null;
+    function fallbackExecCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    document.getElementById('copy-fallback-close').addEventListener('click', () => {
+      document.getElementById('copy-fallback-wrap').classList.add('hidden');
+    });
+
+    document.getElementById('btn-copy-post').addEventListener('click', async () => {
+      const { total, maxTotal, stars } = getTotals();
+      const title = state.title.trim() || 'this book';
+      const author = state.author.trim();
+      const bookLine = author ? `${title} by ${author}` : title;
+      const postText = [
+        `Just finished ${bookLine}!`,
+        `My #ThrillerPod ScoreCard: ${fmt(total)}/${maxTotal} (${stars.toFixed(1)}★)`,
+        '',
+        'Create your own ScoreCard at ThrillerPod.com',
+        '#ThrillerBooks #BookReview',
+      ].join('\n');
+
+      let copied = false;
+
+      // 1. Try modern Clipboard API first
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(postText);
+          copied = true;
+        } catch (err) {
+          copied = false;
+        }
+      }
+
+      // 2. Fallback to execCommand('copy') when Clipboard API throws in iframes
+      if (!copied) {
+        copied = fallbackExecCopy(postText);
+      }
+
+      if (copied) {
+        document.getElementById('copy-fallback-wrap').classList.add('hidden');
+        const btnLabel = document.querySelector('#btn-copy-post span');
+        btnLabel.textContent = 'Copied!';
+        clearTimeout(copyBtnTimer);
+        copyBtnTimer = setTimeout(() => {
+          btnLabel.textContent = 'Copy Social Post';
+        }, 2000);
+        showToast('Social media post copied — ready to paste with your scorecard!');
+      } else {
+        // 3. Final fallback: display pre-selected text box for manual copy
+        const wrap = document.getElementById('copy-fallback-wrap');
+        const ta = document.getElementById('copy-fallback-text');
+        ta.value = postText;
+        wrap.classList.remove('hidden');
+        ta.focus();
+        ta.select();
+        showToast('Select & copy the post text below (Ctrl/Cmd + C).');
+      }
+    });
+
+    // Initial Render
+    renderCategoryControls();
+    drawScorecard();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => drawScorecard());
+    }
+
+    // Automatically load ./logo.svg from the same folder when hosted
+    const defaultLogo = new Image();
+    defaultLogo.onload = () => {
+      state.logoImg = defaultLogo;
+      drawScorecard();
+    };
+    defaultLogo.src = './logo.svg';
+  </script>
+</body>
+</html>
