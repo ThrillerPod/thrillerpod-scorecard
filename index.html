@@ -107,11 +107,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
             <label for="input-title" class="block text-[11px] font-semibold text-neutral-400 mb-1">Book Title <span class="text-crimson">*</span></label>
-            <input id="input-title" type="text" value="The Terminal List" required placeholder="Enter book title" class="w-full px-3 py-2 rounded-lg bg-charcoal border border-neutral-700 text-sm text-white focus:outline-none focus:border-crimson" />
+            <input id="input-title" type="text" value="" required placeholder="Enter book title" class="w-full px-3 py-2 rounded-lg bg-charcoal border border-neutral-700 text-sm text-white focus:outline-none focus:border-crimson" />
           </div>
           <div>
             <label for="input-author" class="block text-[11px] font-semibold text-neutral-400 mb-1">Author Name <span class="text-crimson">*</span></label>
-            <input id="input-author" type="text" value="Jack Carr" required placeholder="Enter author name" class="w-full px-3 py-2 rounded-lg bg-charcoal border border-neutral-700 text-sm text-white focus:outline-none focus:border-crimson" />
+            <input id="input-author" type="text" value="" required placeholder="Enter author name" class="w-full px-3 py-2 rounded-lg bg-charcoal border border-neutral-700 text-sm text-white focus:outline-none focus:border-crimson" />
           </div>
           <div>
             <label for="input-reviewer" class="block text-[11px] font-semibold text-neutral-400 mb-1">Reviewer Name <span class="text-crimson">*</span></label>
@@ -154,11 +154,11 @@
         <div class="pt-3 mt-2 border-t border-neutral-800 flex items-center justify-between">
           <div>
             <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-bold">Total Score</p>
-            <p id="form-total-readout" class="font-display text-2xl text-white">42.5 <span class="text-sm text-neutral-400">/ 50</span></p>
+            <p id="form-total-readout" class="font-display text-2xl text-white">0 <span class="text-sm text-neutral-400">/ 50</span></p>
           </div>
           <div class="text-right">
             <p class="text-[11px] uppercase tracking-wider text-neutral-400 font-bold">5-Star Rating</p>
-            <p id="form-star-readout" class="font-display text-2xl text-goldstar">4.3 <span class="text-sm text-neutral-400">/ 5 ★</span></p>
+            <p id="form-star-readout" class="font-display text-2xl text-goldstar">0.0 <span class="text-sm text-neutral-400">/ 5 ★</span></p>
           </div>
         </div>
       </div>
@@ -219,14 +219,14 @@
       coverImg: null,
       logoImg: null,
       categories: [
-        { name: 'Action / Suspense', max: 10, value: 8.5 },
-        { name: 'Plot', max: 10, value: 8.5 },
-        { name: 'Buy-In', max: 5, value: 4.5 },
-        { name: 'Good Guys', max: 5, value: 4.5 },
-        { name: 'Bad Guys', max: 5, value: 4 },
-        { name: 'Setting', max: 5, value: 4 },
-        { name: 'Cover', max: 5, value: 4 },
-        { name: 'Free Space', max: 5, value: 4.5 },
+        { name: 'Action / Suspense', max: 10, value: 0 },
+        { name: 'Plot', max: 10, value: 0 },
+        { name: 'Buy-In', max: 5, value: 0 },
+        { name: 'Good Guys', max: 5, value: 0 },
+        { name: 'Bad Guys', max: 5, value: 0 },
+        { name: 'Setting', max: 5, value: 0 },
+        { name: 'Cover', max: 5, value: 0 },
+        { name: 'Free Space', max: 5, value: 0 },
       ],
     };
 
@@ -289,12 +289,10 @@
         const cx = startX + i * (size + gap) + outerR;
         const fillFraction = Math.max(0, Math.min(1, rating - i));
 
-        // Base empty star
         drawStarPath(c, cx, centerY, outerR, innerR);
         c.fillStyle = emptyColor;
         c.fill();
 
-        // Clipped filled fraction
         if (fillFraction > 0) {
           c.save();
           c.beginPath();
@@ -385,12 +383,10 @@
     function drawApplePodcastsIcon(c, cx, cy, size, color) {
       const s = size * 0.94;
       c.save();
-      // Rounded square brand backdrop
       drawRoundRect(c, cx - s / 2, cy - s / 2, s, s, s * 0.24);
       c.fillStyle = color;
       c.fill();
 
-      // Concentric broadcast arcs
       c.strokeStyle = '#FFFFFF';
       c.lineCap = 'round';
       c.lineWidth = size * 0.068;
@@ -403,13 +399,11 @@
       c.arc(cx, cy - s * 0.05, s * 0.2, Math.PI * 0.8, Math.PI * 2.2);
       c.stroke();
 
-      // Center mic/head dot
       c.fillStyle = '#FFFFFF';
       c.beginPath();
       c.arc(cx, cy - s * 0.05, s * 0.088, 0, Math.PI * 2);
       c.fill();
 
-      // Vertical mic stem
       drawRoundRect(c, cx - s * 0.058, cy + s * 0.085, s * 0.116, s * 0.24, s * 0.058);
       c.fill();
       c.restore();
@@ -434,7 +428,6 @@
     function drawXIcon(c, cx, cy, size, color) {
       const s = size * 0.44;
       c.save();
-      // Thick-left / thin-right authentic X logo geometry
       c.fillStyle = color;
       c.beginPath();
       c.moveTo(cx - s, cy - s);
@@ -444,7 +437,6 @@
       c.closePath();
       c.fill();
 
-      // Thin diagonal slash
       c.strokeStyle = color;
       c.lineWidth = size * 0.11;
       c.lineCap = 'butt';
@@ -453,7 +445,6 @@
       c.lineTo(cx - s * 0.86, cy + s * 0.96);
       c.stroke();
 
-      // Clean dark inner cutout along the thick bar edge for crisp X separation
       c.strokeStyle = '#111111';
       c.lineWidth = size * 0.06;
       c.beginPath();
@@ -491,7 +482,6 @@
       c.strokeStyle = '#FFFFFF';
       c.lineCap = 'round';
 
-      // Three signature sound waves
       c.lineWidth = size * 0.095;
       c.beginPath();
       c.arc(cx, cy + r * 0.52, r * 0.86, Math.PI * 1.24, Math.PI * 1.76);
@@ -514,7 +504,6 @@
     // ------------------------------------------------------------------
     function drawTopLogo(c, W, H) {
       c.save();
-      // White/light clean backdrop so the exact No Limits SVG/PNG pops cleanly
       c.fillStyle = '#FFFFFF';
       c.fillRect(0, 0, W, H);
 
@@ -530,7 +519,6 @@
         const dh = ih * scale;
         c.drawImage(state.logoImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
       } else {
-        // Built-in bold crimson/navy stencil logo matching ThrillerPod sticker colors
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.font = '900 118px "Black Ops One", Impact, sans-serif';
@@ -542,7 +530,6 @@
         c.fillText('THE THRILLER PODCAST', W / 2, H * 0.78, W - 96);
       }
 
-      // Crisp bottom divider stripe
       c.fillStyle = '#111111';
       c.fillRect(0, H - 5, W, 5);
       c.restore();
@@ -558,11 +545,9 @@
       const contentW = W - padX * 2;
       const { total, maxTotal, stars } = getTotals();
 
-      // Update live form summary readouts
       document.getElementById('form-total-readout').innerHTML = `${fmt(total)} <span class="text-sm text-neutral-400">/ ${maxTotal}</span>`;
       document.getElementById('form-star-readout').innerHTML = `${stars.toFixed(1)} <span class="text-sm text-neutral-400">/ 5 ★</span>`;
 
-      // Canvas base background
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, W, H);
 
@@ -578,7 +563,6 @@
       ctx.fillStyle = '#181818';
       ctx.fill();
 
-      // Thin crimson accent bar along top edge of hero card
       ctx.save();
       drawRoundRect(ctx, padX, heroY, contentW, heroH, 18);
       ctx.clip();
@@ -589,7 +573,6 @@
       const innerLeft = padX + 28;
       let textStartX = innerLeft;
 
-      // Optional Book Cover on the left of the hero card
       if (state.coverImg) {
         const ch = heroH - 42;
         const cw = Math.round(ch * 0.67);
@@ -622,7 +605,6 @@
         textStartX = cx + cw + 28;
       }
 
-      // Vertical divider between book info & final score
       const scoreBoxW = 300;
       const scoreBoxX = padX + contentW - scoreBoxW - 24;
       const infoMaxW = scoreBoxX - textStartX - 24;
@@ -634,13 +616,11 @@
       ctx.lineTo(scoreBoxX - 10, heroY + heroH - 30);
       ctx.stroke();
 
-      // Book Title & Author
       const displayTitle = (state.title || 'UNTITLED BOOK').toUpperCase();
       const displayAuthor = state.author ? `by ${state.author}` : '';
       const trimmedReviewer = state.reviewer.trim();
       const trimmedHandle = state.handle.trim();
 
-      // Helper to wrap book title into at most 2 clean lines
       function wrapTitleLines(text, maxWidth, font) {
         ctx.font = font;
         if (ctx.measureText(text).width <= maxWidth) return [text];
@@ -661,7 +641,6 @@
         }
         lines.push(current);
 
-        // Collapse anything beyond 2 lines onto line 2 (scaled safely by maxWidth)
         if (lines.length > 2) {
           return [lines[0], lines.slice(1).join(' ')];
         }
@@ -673,7 +652,6 @@
 
       const heroMidY = heroY + heroH / 2 + 2;
 
-      // Determine whether title fits on 1 line at large font or wraps to 2 lines
       const oneLineFont = trimmedReviewer ? '700 48px Oswald, sans-serif' : '700 50px Oswald, sans-serif';
       const twoLineFont = trimmedReviewer ? '700 40px Oswald, sans-serif' : '700 44px Oswald, sans-serif';
       let titleLines = wrapTitleLines(displayTitle, infoMaxW, oneLineFont);
@@ -685,7 +663,6 @@
       const isTwoLine = titleLines.length > 1;
 
       if (trimmedReviewer) {
-        // High-contrast reviewer eyebrow: muted gray label + bold white name + gold handle
         const revY = isTwoLine ? heroMidY - 76 : heroMidY - 60;
         const revFontSize = 21;
         const prefix = 'REVIEW BY ';
@@ -718,7 +695,6 @@
         }
         ctx.restore();
 
-        // Book title (1 or 2 lines)
         ctx.fillStyle = '#FFFFFF';
         ctx.font = activeTitleFont;
         if (isTwoLine) {
@@ -759,7 +735,6 @@
         }
       }
 
-      // Prominent Final Score & 5-Star Rating (Right Side of Hero Card)
       const scCenter = scoreBoxX + scoreBoxW / 2;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#A3A3A3';
@@ -781,7 +756,6 @@
       ctx.font = '600 34px Oswald, sans-serif';
       ctx.fillText(`/${maxTotal}`, sxTxt + bw + 4, heroY + 124);
 
-      // Fractional 5-Star Visual Meter
       const starSize = 44;
       const starGap = 8;
       const meterW = starSize * 5 + starGap * 4;
@@ -797,7 +771,6 @@
       const rowH = 74;
       const barMaxW = 340;
 
-      // Subtle Header Line
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#666666';
@@ -819,13 +792,11 @@
 
         const midY = curY + (rowH - 6) / 2 + 1;
 
-        // Category Name
         ctx.textAlign = 'left';
         ctx.fillStyle = '#111111';
         ctx.font = '700 27px Montserrat, sans-serif';
         ctx.fillText(cat.name, padX + 24, midY);
 
-        // Progress Bar
         const barX = padX + contentW - barMaxW - 155;
         const barH = 14;
         const barY = midY - barH / 2;
@@ -841,7 +812,6 @@
           ctx.fill();
         }
 
-        // Numeric score out of max
         ctx.textAlign = 'right';
         ctx.fillStyle = '#111111';
         ctx.font = '700 30px Oswald, sans-serif';
@@ -860,7 +830,6 @@
         curY += rowH;
       });
 
-      // Viral CTA Line centered in the gap above the footer
       const footerTop = H - 140;
       const ctaY = footerTop - 33;
       const ctaPrefix = 'Create your own ScoreCard at ';
@@ -881,22 +850,19 @@
       ctx.fillStyle = '#D61F26';
       ctx.fillText(ctaSite, ctaStartX + prefixW, ctaY);
 
-      // 4. BOTTOM BRANDING FOOTER: ThrillerPod.com + Spotify, Apple Podcasts, YouTube, X, Instagram
+      // 4. BOTTOM BRANDING FOOTER
       ctx.fillStyle = '#111111';
       ctx.fillRect(0, footerTop, W, 140);
 
-      // Crimson top accent line on footer
       ctx.fillStyle = '#D61F26';
       ctx.fillRect(0, footerTop, W, 5);
 
-      // Website URL (prominent top line)
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '900 44px "Black Ops One", Oswald, sans-serif';
       ctx.fillText('ThrillerPod.com', W / 2, footerTop + 50);
 
-      // Social Row: Icons + labels in recommended order
       const iconY = footerTop + 104;
       const items = [
         { draw: drawSpotifyIcon, label: 'Spotify', color: '#1DB954' },
@@ -920,7 +886,7 @@
         cursorX += itemWidths[i] + spacing;
       });
 
-      // 5. SUBTLE OUTER BORDER (Frames scorecard cleanly on light-mode feeds)
+      // 5. SUBTLE OUTER BORDER
       ctx.strokeStyle = '#111111';
       ctx.lineWidth = 4;
       ctx.strokeRect(2, 2, W - 4, H - 4);
@@ -977,13 +943,30 @@
 
     // Sample Scores & Reset Buttons
     document.getElementById('btn-sample').addEventListener('click', () => {
-      const sampleValues = [8.5, 8.5, 4.5, 4.5, 4, 4, 4, 4.5];
-      state.categories.forEach((cat, idx) => {
-        cat.value = sampleValues[idx] ?? 0;
+      if (!state.title.trim()) {
+        state.title = 'The Terminal List';
+        document.getElementById('input-title').value = state.title;
+        document.getElementById('input-title').classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
+      }
+      if (!state.author.trim()) {
+        state.author = 'Jack Carr';
+        document.getElementById('input-author').value = state.author;
+        document.getElementById('input-author').classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
+      }
+      if (!state.reviewer.trim()) {
+        state.reviewer = 'Chris';
+        document.getElementById('input-reviewer').value = state.reviewer;
+        document.getElementById('input-reviewer').classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
+      }
+
+      state.categories.forEach((cat) => {
+        const min = cat.max === 10 ? 6 : 3;
+        const steps = (cat.max - min) * 2;
+        cat.value = min + Math.floor(Math.random() * (steps + 1)) * 0.5;
       });
       renderCategoryControls();
       drawScorecard();
-      showToast('Sample scores loaded!');
+      showToast('Random sample scores loaded!');
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
@@ -1056,7 +1039,6 @@
           return;
         }
 
-        // On mobile devices, open the native Share Sheet so iPhone users can tap "Save Image" to Photos
         if (isMobileDevice && typeof navigator.share === 'function' && typeof File === 'function') {
           const imageFile = new File([blob], filename, { type: 'image/png' });
           if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [imageFile] })) {
@@ -1068,14 +1050,11 @@
               showToast('Tap "Save Image" to add it to Photos!');
               return;
             } catch (err) {
-              // If the user simply dismissed the share sheet, do nothing
               if (err && err.name === 'AbortError') return;
-              // Otherwise fall back to standard download below
             }
           }
         }
 
-        // Desktop (or unsupported mobile browsers): standard PNG file download
         triggerFileDownload(blob, filename);
       }, 'image/png');
     });
@@ -1121,7 +1100,6 @@
 
       let copied = false;
 
-      // 1. Try modern Clipboard API first
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
           await navigator.clipboard.writeText(postText);
@@ -1131,7 +1109,6 @@
         }
       }
 
-      // 2. Fallback to execCommand('copy') when Clipboard API throws in iframes
       if (!copied) {
         copied = fallbackExecCopy(postText);
       }
@@ -1146,7 +1123,6 @@
         }, 2000);
         showToast('Social media post copied — ready to paste with your scorecard!');
       } else {
-        // 3. Final fallback: display pre-selected text box for manual copy
         const wrap = document.getElementById('copy-fallback-wrap');
         const ta = document.getElementById('copy-fallback-text');
         ta.value = postText;
