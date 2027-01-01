@@ -517,8 +517,8 @@
       c.fillRect(0, 0, W, H);
 
       if (state.logoImg) {
-        const padX = 28;
-        const padY = 10;
+        const padX = 40;
+        const padY = 22;
         const maxW = W - padX * 2;
         const maxH = H - padY * 2;
         const iw = state.logoImg.naturalWidth || state.logoImg.width || maxW;
@@ -569,14 +569,14 @@
           const dw = Math.max(1, Math.round(sw * scale));
           const dh = Math.max(1, Math.round(sh * scale));
 
-          const dy = Math.max(padY, H - dh - 4);
+          const dy = Math.max(padY, H - dh - padY);
           c.drawImage(off, sx, sy, sw, sh, (W - dw) / 2, dy, dw, dh);
         } catch (err) {
           // Fallback to multiply blend mode if canvas pixel access is blocked
           const scale = Math.min(maxW / iw, maxH / ih);
           const dw = Math.max(1, Math.round(iw * scale));
           const dh = Math.max(1, Math.round(ih * scale));
-          const dy = Math.max(padY, H - dh - 4);
+          const dy = Math.max(padY, H - dh - padY);
           c.globalCompositeOperation = 'multiply';
           c.drawImage(state.logoImg, (W - dw) / 2, dy, dw, dh);
         }
