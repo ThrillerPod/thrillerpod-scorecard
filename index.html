@@ -966,6 +966,7 @@
       };
       reader.readAsDataURL(file);
     });
+
     document.getElementById('cover-clear').addEventListener('click', () => {
       state.coverImg = null;
       document.getElementById('cover-upload').value = '';
@@ -974,35 +975,57 @@
       drawScorecard();
     });
 
-    // Sample & Reset Buttons
+    // Sample Scores & Reset Buttons
     document.getElementById('btn-sample').addEventListener('click', () => {
-      const samples = [
-        { title: 'The Gray Man', author: 'Mark Greaney' },
-        { title: 'American Assassin', author: 'Vince Flynn' },
-        { title: 'Killing Floor', author: 'Lee Child' },
-        { title: 'The Terminal List', author: 'Jack Carr' },
-      ];
-      const pick = samples[Math.floor(Math.random() * samples.length)];
-      state.title = pick.title;
-      state.author = pick.author;
-      document.getElementById('input-title').value = pick.title;
-      document.getElementById('input-author').value = pick.author;
-
-      state.categories.forEach((cat) => {
-        const min = cat.max === 10 ? 6 : 3;
-        cat.value = Math.round((min + Math.random() * (cat.max - min)) * 2) / 2;
+      const sampleValues = [8.5, 8.5, 4.5, 4.5, 4, 4, 4, 4.5];
+      state.categories.forEach((cat, idx) => {
+        cat.value = sampleValues[idx] ?? 0;
       });
       renderCategoryControls();
       drawScorecard();
+      showToast('Sample scores loaded!');
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
-      state.categories.forEach((cat) => (cat.value = 0));
+      state.categories.forEach((cat) => {
+        cat.value = 0;
+      });
+      state.title = '';
+      state.author = '';
+      state.reviewer = '';
+      state.handle = '';
+      state.coverImg = null;
+
+      document.getElementById('input-title').value = '';
+      document.getElementById('input-author').value = '';
+      document.getElementById('input-reviewer').value = '';
+      document.getElementById('input-handle').value = '';
+      document.getElementById('cover-upload').value = '';
+      document.getElementById('cover-status').textContent = 'Optional — displays beside the title & final score';
+      document.getElementById('cover-clear').classList.add('hidden');
+
       renderCategoryControls();
       drawScorecard();
+      showToast('Scorecard reset.');
     });
 
-    // Export 1080 × 1350 PNG
+    // Export 1080 × 1350 PNG (Mobile Share Sheet on iOS/Android, direct download on desktop)
+    const isMobileDevice =
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Scorecard image saved — ready to post!');
+    }
+
     document.getElementById('btn-download').addEventListener('click', () => {
       const requiredFields = [
         { id: 'input-title', value: state.title, label: 'Book Title' },
@@ -1025,11 +1048,36 @@
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
-      const link = document.createElement('a');
-      link.download = `${slug}-scorecard-1080x1350.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('Scorecard image saved — ready to post!');
+      const filename = `${slug}-scorecard-1080x1350.png`;
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          showToast('Could not generate image. Please try again.');
+          return;
+        }
+
+        // On mobile devices, open the native Share Sheet so iPhone users can tap "Save Image" to Photos
+        if (isMobileDevice && typeof navigator.share === 'function' && typeof File === 'function') {
+          const imageFile = new File([blob], filename, { type: 'image/png' });
+          if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [imageFile] })) {
+            try {
+              await navigator.share({
+                files: [imageFile],
+                title: `${state.title.trim()} — No Limits ScoreCard`,
+              });
+              showToast('Tap "Save Image" to add it to Photos!');
+              return;
+            } catch (err) {
+              // If the user simply dismissed the share sheet, do nothing
+              if (err && err.name === 'AbortError') return;
+              // Otherwise fall back to standard download below
+            }
+          }
+        }
+
+        // Desktop (or unsupported mobile browsers): standard PNG file download
+        triggerFileDownload(blob, filename);
+      }, 'image/png');
     });
 
     // Copy Ready-to-Paste Social Post
