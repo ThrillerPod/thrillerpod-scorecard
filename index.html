@@ -133,12 +133,18 @@
         </div>
 
         <!-- Book Cover Upload -->
-        <div class="bg-charcoal rounded-lg p-3 border border-neutral-800 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-white">Book Cover Photo</p>
-            <p id="cover-status" class="text-[11px] text-neutral-400 truncate">Optional — displays beside the title &amp; final score</p>
+        <div class="bg-charcoal rounded-lg p-3 border border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-white">Book Cover Photo <span class="text-neutral-400 font-semibold">(Optional)</span></p>
+            <p id="cover-status" class="text-[11px] text-neutral-400 truncate">Auto-search by title &amp; author, or upload your own.</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
+            <button id="cover-find" type="button" class="py-1.5 px-3 rounded-lg bg-crimson hover:bg-crimson-dark text-xs font-semibold text-white transition">
+              Find Cover
+            </button>
+            <button id="cover-next" type="button" class="hidden py-1.5 px-2.5 rounded-lg bg-surface hover:bg-neutral-600 border border-neutral-600 text-xs font-semibold text-white transition">
+              Try Another
+            </button>
             <label for="cover-upload" class="cursor-pointer py-1.5 px-3 rounded-lg bg-surface hover:bg-neutral-600 text-xs font-semibold text-white transition">
               Upload
             </label>
@@ -835,143 +841,310 @@
       const tableY = heroY + heroH + 34;
       const rowH = 74;
       const barMaxW = 340;
+      const barH = 18;
 
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#666666';
-      ctx.font = '700 18px Montserrat, sans-serif';
-      ctx.fillText('CATEGORY BREAKDOWN', padX + 20, tableY);
+      state.categories.forEach((cat, i) => {
+        const y = tableY + i * rowH;
+        const cardH = rowH - 10;
+        const midY = y + cardH / 2;
 
-      ctx.textAlign = 'right';
-      ctx.fillText('SCORE', padX + contentW - 20, tableY);
-
-      let curY = tableY + 22;
-      state.categories.forEach((cat, idx) => {
-        drawRoundRect(ctx, padX, curY, contentW, rowH - 6, 10);
+        // Crisp white category row card on the soft gray canvas
+        ctx.save();
+        drawRoundRect(ctx, padX, y, contentW, cardH, 12);
         ctx.fillStyle = '#FFFFFF';
         ctx.fill();
         ctx.strokeStyle = '#E5E7EB';
         ctx.lineWidth = 1.5;
         ctx.stroke();
+        ctx.restore();
 
-        const midY = curY + (rowH - 6) / 2 + 1;
-
+        // Category name
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#111111';
-        ctx.font = '700 27px Montserrat, sans-serif';
-        ctx.fillText(cat.name, padX + 24, midY);
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#181818';
+        ctx.font = '700 24px Montserrat, sans-serif';
+        ctx.fillText(cat.name, padX + 28, midY);
 
-        const barX = padX + contentW - barMaxW - 155;
-        const barH = 18;
+        // Bold progress bar track & fill
+        const barX = padX + contentW - barMaxW - 156;
         const barY = midY - barH / 2;
-        const pct = Math.max(0, Math.min(1, cat.value / cat.max));
+        const pct = cat.max > 0 ? Math.max(0, Math.min(1, cat.value / cat.max)) : 0;
 
-        drawRoundRect(ctx, barX, barY, barMaxW, barH, 9);
+        drawRoundRect(ctx, barX, barY, barMaxW, barH, barH / 2);
         ctx.fillStyle = '#E5E7EB';
         ctx.fill();
 
         if (pct > 0) {
-          drawRoundRect(ctx, barX, barY, Math.max(barH, barMaxW * pct), barH, 9);
+          drawRoundRect(ctx, barX, barY, Math.max(barH, barMaxW * pct), barH, barH / 2);
           ctx.fillStyle = '#D61F26';
           ctx.fill();
         }
 
+        // Right-aligned score readout
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#111111';
-        ctx.font = '700 30px Oswald, sans-serif';
-        const scoreStr = fmt(cat.value);
-        const maxStr = ` / ${cat.max}`;
-        const mWidth = ctx.measureText(maxStr).width;
+        ctx.fillStyle = '#181818';
+        ctx.font = '700 28px Oswald, sans-serif';
+        const valText = fmt(cat.value);
+        const maxText = ` / ${cat.max}`;
+        ctx.font = '600 21px Oswald, sans-serif';
+        const maxW = ctx.measureText(maxText).width;
 
         ctx.fillStyle = '#737373';
-        ctx.font = '600 22px Oswald, sans-serif';
-        ctx.fillText(maxStr, padX + contentW - 24, midY + 2);
+        ctx.fillText(maxText, padX + contentW - 26, midY + 1);
 
         ctx.fillStyle = '#111111';
-        ctx.font = '700 30px Oswald, sans-serif';
-        ctx.fillText(scoreStr, padX + contentW - 24 - mWidth - 4, midY);
-
-        curY += rowH;
+        ctx.font = '700 28px Oswald, sans-serif';
+        ctx.fillText(valText, padX + contentW - 26 - maxW, midY);
       });
 
-      const footerTop = H - 140;
-      const ctaY = footerTop - 33;
-      const ctaPrefix = 'Create your own ScoreCard at ';
-      const ctaSite = 'ThrillerPod.com';
-      ctx.font = '600 22px Montserrat, sans-serif';
-      const prefixW = ctx.measureText(ctaPrefix).width;
-      ctx.font = '800 22px Montserrat, sans-serif';
-      const siteW = ctx.measureText(ctaSite).width;
-      const ctaStartX = (W - (prefixW + siteW)) / 2;
+      // Call-to-action line above footer
+      const footerTop = H - 148;
+      const ctaY = tableY + state.categories.length * rowH + (footerTop - (tableY + state.categories.length * rowH)) / 2 - 2;
 
-      ctx.textAlign = 'left';
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '600 22px Montserrat, sans-serif';
-      ctx.fillStyle = '#404040';
-      ctx.fillText(ctaPrefix, ctaStartX, ctaY);
+      ctx.fillStyle = '#262626';
+      ctx.font = '700 30px Montserrat, sans-serif';
+      ctx.fillText('Create your own Scorecard at', W / 2, ctaY);
 
-      ctx.font = '800 22px Montserrat, sans-serif';
-      ctx.fillStyle = '#D61F26';
-      ctx.fillText(ctaSite, ctaStartX + prefixW, ctaY);
-
-      // 4. BOTTOM BRANDING FOOTER
+      // 4. DARK FOOTER WITH PODCAST & SOCIAL PLATFORMS
       ctx.fillStyle = '#111111';
-      ctx.fillRect(0, footerTop, W, 140);
+      ctx.fillRect(0, footerTop, W, H - footerTop);
 
       ctx.fillStyle = '#D61F26';
-      ctx.fillRect(0, footerTop, W, 5);
+      ctx.fillRect(0, footerTop, W, 6);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 44px "Black Ops One", Oswald, sans-serif';
-      ctx.fillText('ThrillerPod.com', W / 2, footerTop + 50);
+      ctx.font = '700 52px Oswald, sans-serif';
+      ctx.fillText('ThrillerPod.com', W / 2, footerTop + 48);
 
-      const iconY = footerTop + 104;
-      const items = [
-        { draw: drawSpotifyIcon, label: 'Spotify', color: '#1DB954' },
-        { draw: drawApplePodcastsIcon, label: 'Apple Podcasts', color: '#A855F7' },
-        { draw: drawYouTubeIcon, label: 'YouTube', color: '#FF0000' },
-        { draw: drawXIcon, label: 'X', color: '#FFFFFF' },
-        { draw: drawInstagramIcon, label: 'Instagram', color: '#E1306C' },
+      // Subtle, icon-only platform row (no handles or text clutter)
+      const iconY = footerTop + 108;
+      const iconSize = 36;
+      const socialItems = [
+        { draw: drawYouTubeIcon, color: '#FF0000' },
+        { draw: drawSpotifyIcon, color: '#1DB954' },
+        { draw: drawApplePodcastsIcon, color: '#A855F7' },
+        { draw: drawXIcon, color: '#FFFFFF' },
+        { draw: drawInstagramIcon, color: '#E1306C' },
       ];
 
-      ctx.font = '600 18px Montserrat, sans-serif';
-      const spacing = 34;
-      const itemWidths = items.map((it) => 30 + 8 + ctx.measureText(it.label).width);
-      const totalRowW = itemWidths.reduce((a, b) => a + b, 0) + spacing * (items.length - 1);
-      let cursorX = (W - totalRowW) / 2;
-
-      items.forEach((it, i) => {
-        it.draw(ctx, cursorX + 14, iconY, 22, it.color);
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#D4D4D4';
-        ctx.fillText(it.label, cursorX + 34, iconY + 1);
-        cursorX += itemWidths[i] + spacing;
+      const iconSpacing = 92;
+      const rowStartX = W / 2 - ((socialItems.length - 1) * iconSpacing) / 2;
+      socialItems.forEach((item, idx) => {
+        const cx = rowStartX + idx * iconSpacing;
+        item.draw(ctx, cx, iconY, iconSize, item.color);
       });
     }
 
     // ------------------------------------------------------------------
-    // Event Listeners
+    // Text Input Listeners (Live Canvas Updates)
     // ------------------------------------------------------------------
-    document.getElementById('input-title').addEventListener('input', (e) => {
-      state.title = e.target.value;
-      e.target.classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
-      drawScorecard();
+    [
+      { id: 'input-title', key: 'title' },
+      { id: 'input-author', key: 'author' },
+      { id: 'input-reviewer', key: 'reviewer' },
+      { id: 'input-handle', key: 'handle' },
+    ].forEach(({ id, key }) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        state[key] = el.value;
+        el.classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
+        drawScorecard();
+      });
     });
-    document.getElementById('input-author').addEventListener('input', (e) => {
-      state.author = e.target.value;
-      e.target.classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
-      drawScorecard();
+
+    // Book Cover Auto-Search (US Print Edition Priority via Google Books + Open Library)
+    let coverCandidates = [];
+    let coverCandidateIdx = 0;
+
+    function loadCoverCandidate(index) {
+      const statusEl = document.getElementById('cover-status');
+      const nextBtn = document.getElementById('cover-next');
+      if (index >= coverCandidates.length) {
+        statusEl.textContent = 'No cover found — try uploading your own.';
+        nextBtn.classList.add('hidden');
+        showToast('No cover found. Try Upload instead.');
+        return;
+      }
+
+      const match = coverCandidates[index];
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (img.naturalWidth <= 10) {
+          // Skip 1x1 placeholder covers automatically and try the next edition
+          coverCandidateIdx = index + 1;
+          loadCoverCandidate(coverCandidateIdx);
+          return;
+        }
+        state.coverImg = img;
+        document.getElementById('cover-upload').value = '';
+        const countLabel = coverCandidates.length > 1 ? ` (${index + 1}/${coverCandidates.length})` : '';
+        statusEl.textContent = `Found: ${match.title || state.title}${countLabel}`;
+        document.getElementById('cover-clear').classList.remove('hidden');
+        if (coverCandidates.length > 1) {
+          nextBtn.classList.remove('hidden');
+        } else {
+          nextBtn.classList.add('hidden');
+        }
+        drawScorecard();
+        showToast('US edition cover loaded!');
+      };
+      img.onerror = () => {
+        // Automatically advance to the next US edition candidate if this ISBN has no image
+        if (index + 1 < coverCandidates.length) {
+          coverCandidateIdx = index + 1;
+          loadCoverCandidate(coverCandidateIdx);
+        } else {
+          statusEl.textContent = 'Could not load cover — try uploading your own.';
+          nextBtn.classList.add('hidden');
+          showToast('Could not load cover image.');
+        }
+      };
+      img.src = match.url;
+    }
+
+    document.getElementById('cover-find').addEventListener('click', async () => {
+      const title = state.title.trim();
+      const author = state.author.trim();
+      if (!title) {
+        const el = document.getElementById('input-title');
+        el.classList.add('border-crimson', 'ring-2', 'ring-crimson/40');
+        el.focus();
+        showToast('Enter a Book Title first to find a cover.');
+        return;
+      }
+
+      const btn = document.getElementById('cover-find');
+      const statusEl = document.getElementById('cover-status');
+      const nextBtn = document.getElementById('cover-next');
+      btn.disabled = true;
+      btn.textContent = 'Searching...';
+      statusEl.textContent = 'Searching US print editions...';
+      nextBtn.classList.add('hidden');
+
+      const candidates = [];
+      const seenUrls = new Set();
+      function addCandidate(url, bookTitle) {
+        if (!url || seenUrls.has(url)) return;
+        seenUrls.add(url);
+        candidates.push({ url, title: bookTitle });
+      }
+
+      // 1. Query Google Books (US print editions, English) to get the most popular US ISBNs
+      async function searchGoogleBooksUS(includeAuthor) {
+        const qParts = [`intitle:"${title}"`];
+        if (includeAuthor && author) qParts.push(`inauthor:"${author}"`);
+        const params = new URLSearchParams({
+          q: qParts.join('+'),
+          printType: 'books',
+          langRestrict: 'en',
+          country: 'US',
+          orderBy: 'relevance',
+          maxResults: '10',
+        });
+        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?${params.toString()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.items || [];
+
+        const targetTitle = title.toLowerCase().replace(/[^a-z0-9]/g, '');
+        items.sort((a, b) => {
+          const aTitle = ((a.volumeInfo && a.volumeInfo.title) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const bTitle = ((b.volumeInfo && b.volumeInfo.title) || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const aExact = aTitle === targetTitle ? 1 : 0;
+          const bExact = bTitle === targetTitle ? 1 : 0;
+          return bExact - aExact;
+        });
+
+        items.forEach((item) => {
+          const info = item.volumeInfo || {};
+          const ids = info.industryIdentifiers || [];
+          // Prefer US English ISBN-13 (978-0 or 978-1) and ISBN-10 (0- or 1-)
+          const usIsbns = ids
+            .map((id) => (id.identifier || '').replace(/[^0-9X]/gi, ''))
+            .filter((isbn) => /^(978[01]|9798|[01])/.test(isbn));
+          const otherIsbns = ids
+            .map((id) => (id.identifier || '').replace(/[^0-9X]/gi, ''))
+            .filter((isbn) => isbn && !usIsbns.includes(isbn));
+
+          [...usIsbns, ...otherIsbns].forEach((isbn) => {
+            addCandidate(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`, info.title || title);
+          });
+        });
+      }
+
+      // 2. Also query Open Library ranked by US ISBN prefix, English, and highest edition count
+      async function searchOpenLibraryUS(includeAuthor) {
+        const params = new URLSearchParams({
+          title,
+          limit: '15',
+          fields: 'title,author_name,cover_i,edition_count,language,isbn',
+        });
+        if (includeAuthor && author) params.set('author', author);
+        const res = await fetch(`https://openlibrary.org/search.json?${params.toString()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const docs = (data.docs || []).filter((d) => d.cover_i || (d.isbn && d.isbn.length));
+
+        const targetTitle = title.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const ranked = docs.map((d) => {
+          const docTitle = (d.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const isExact = docTitle === targetTitle ? 1 : 0;
+          const isEnglish = !d.language || d.language.includes('eng') ? 1 : 0;
+          const hasUsIsbn = (d.isbn || []).some((code) => /^(978[01]|9798|[01])/.test(code)) ? 1 : 0;
+          const editions = Number(d.edition_count || 0);
+          return { ...d, _score: isExact * 15000 + isEnglish * 6000 + hasUsIsbn * 4000 + editions };
+        });
+
+        ranked.sort((a, b) => b._score - a._score);
+        ranked.forEach((d) => {
+          if (d.cover_i) {
+            addCandidate(`https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg?default=false`, d.title || title);
+          }
+        });
+      }
+
+      try {
+        await Promise.allSettled([
+          searchGoogleBooksUS(true),
+          searchOpenLibraryUS(true),
+        ]);
+
+        if (!candidates.length && author) {
+          await Promise.allSettled([
+            searchGoogleBooksUS(false),
+            searchOpenLibraryUS(false),
+          ]);
+        }
+
+        if (!candidates.length) {
+          coverCandidates = [];
+          statusEl.textContent = 'No cover found — try uploading your own.';
+          showToast('No cover found. Try Upload instead.');
+          return;
+        }
+
+        coverCandidates = candidates.slice(0, 8);
+        coverCandidateIdx = 0;
+        loadCoverCandidate(0);
+      } catch (err) {
+        statusEl.textContent = 'Search unavailable — try uploading your own.';
+        showToast('Cover search unavailable right now.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Find Cover';
+      }
     });
-    document.getElementById('input-reviewer').addEventListener('input', (e) => {
-      state.reviewer = e.target.value;
-      e.target.classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
-      drawScorecard();
-    });
-    document.getElementById('input-handle').addEventListener('input', (e) => {
-      state.handle = e.target.value;
-      drawScorecard();
+
+    document.getElementById('cover-next').addEventListener('click', () => {
+      if (coverCandidates.length <= 1) return;
+      coverCandidateIdx = (coverCandidateIdx + 1) % coverCandidates.length;
+      loadCoverCandidate(coverCandidateIdx);
     });
 
     // Book Cover Upload & Clear
@@ -983,6 +1156,8 @@
         const img = new Image();
         img.onload = () => {
           state.coverImg = img;
+          coverCandidates = [];
+          document.getElementById('cover-next').classList.add('hidden');
           document.getElementById('cover-status').textContent = `Loaded: ${file.name}`;
           document.getElementById('cover-clear').classList.remove('hidden');
           drawScorecard();
@@ -994,23 +1169,39 @@
 
     document.getElementById('cover-clear').addEventListener('click', () => {
       state.coverImg = null;
+      coverCandidates = [];
+      document.getElementById('cover-next').classList.add('hidden');
       document.getElementById('cover-upload').value = '';
-      document.getElementById('cover-status').textContent = 'Optional — displays beside the title & final score';
+      document.getElementById('cover-status').textContent = 'Auto-search by title & author, or upload your own.';
       document.getElementById('cover-clear').classList.add('hidden');
       drawScorecard();
     });
 
     // Sample Scores & Reset Buttons
+    const sampleBooks = [
+      { title: 'The Terminal List', author: 'Jack Carr' },
+      { title: 'The Lions of Lucerne', author: 'Brad Thor' },
+      { title: 'Transfer of Power', author: 'Vince Flynn' },
+    ];
+    let sampleBookIdx = 0;
+
     document.getElementById('btn-sample').addEventListener('click', () => {
-      if (!state.title.trim()) {
-        state.title = 'The Terminal List';
+      const sample = sampleBooks[sampleBookIdx];
+      const titleEmpty = !state.title.trim();
+      const authorEmpty = !state.author.trim();
+
+      if (titleEmpty) {
+        state.title = sample.title;
         document.getElementById('input-title').value = state.title;
         document.getElementById('input-title').classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
       }
-      if (!state.author.trim()) {
-        state.author = 'Jack Carr';
+      if (authorEmpty) {
+        state.author = sample.author;
         document.getElementById('input-author').value = state.author;
         document.getElementById('input-author').classList.remove('border-crimson', 'ring-2', 'ring-crimson/40');
+      }
+      if (titleEmpty || authorEmpty) {
+        sampleBookIdx = (sampleBookIdx + 1) % sampleBooks.length;
       }
       if (!state.reviewer.trim()) {
         state.reviewer = 'Chris';
@@ -1043,7 +1234,9 @@
       document.getElementById('input-reviewer').value = '';
       document.getElementById('input-handle').value = '';
       document.getElementById('cover-upload').value = '';
-      document.getElementById('cover-status').textContent = 'Optional — displays beside the title & final score';
+      coverCandidates = [];
+      document.getElementById('cover-next').classList.add('hidden');
+      document.getElementById('cover-status').textContent = 'Auto-search by title & author, or upload your own.';
       document.getElementById('cover-clear').classList.add('hidden');
 
       renderCategoryControls();
